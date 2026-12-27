@@ -1,7 +1,7 @@
 import dotenv from "dotenv"
 import { None, Option } from "functype"
 import { dump } from "js-yaml"
-import { type ContentResult, createServer } from "somamcp/node"
+import { type ContentResult, createHttpAccess, createServer } from "somamcp/node"
 import { z } from "zod"
 
 import packageJson from "../package.json" with { type: "json" }
@@ -15,7 +15,11 @@ import { DEFAULT_DOWNLOAD_DIR, DEFAULT_INDEX_FILE } from "./types.js"
 // quiet: dotenv 17 logs to stdout, which corrupts the stdio JSON-RPC stream
 dotenv.config({ override: false, quiet: true })
 
+// Who may call the server over HTTP: a bearer token by default. stdio is never asked for one.
+const httpAccess = createHttpAccess({ risk: "downloading with your NCCN login" })
+
 const server = createServer({
+  authenticate: httpAccess.authenticate,
   instructions: [
     "NCCN Clinical Guidelines MCP Server.",
     "Use get_index to discover available guidelines, download_pdf to fetch them,",
@@ -137,11 +141,11 @@ const main = async (): Promise<void> => {
 
   const transport = process.env.MCP_TRANSPORT ?? "stdio"
   if (transport === "httpStream") {
-    const host = process.env.MCP_HOST ?? "0.0.0.0"
+    const host = process.env.MCP_HOST ?? "127.0.0.1"
     const port = parseInt(process.env.MCP_PORT ?? "8000", 10)
-    // somamcp binds to localhost unless given a host, which is unreachable from outside a container
-    await server.start({ httpStream: { host, port }, transportType: "httpStream" })
+    await server.start({ httpStream: { cors: httpAccess.cors, host, port }, transportType: "httpStream" })
     console.error(`[server] NCCN Guidelines MCP server running on ${host}:${port}`)
+    httpAccess.describe(host).forEach((line) => console.error(line))
   } else {
     await server.start({ transportType: "stdio" })
   }

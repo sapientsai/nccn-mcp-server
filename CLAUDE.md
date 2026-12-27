@@ -47,13 +47,17 @@ Creates the MCP server via `somamcp.createServer()` and registers 3 tools + 1 re
 
 ## Environment Variables
 
-| Var             | Purpose                                       | Required                            |
-| --------------- | --------------------------------------------- | ----------------------------------- |
-| `NCCN_USERNAME` | NCCN account email for PDF login              | Yes for download (optional in args) |
-| `NCCN_PASSWORD` | NCCN account password                         | Yes for download (optional in args) |
-| `MCP_TRANSPORT` | `stdio` (default) or `httpStream`             | No                                  |
-| `MCP_HOST`      | Bind address for httpStream (default 0.0.0.0) | No                                  |
-| `MCP_PORT`      | Port for httpStream transport (default 8000)  | No                                  |
+| Var                          | Purpose                                                                          | Required                            |
+| ---------------------------- | -------------------------------------------------------------------------------- | ----------------------------------- |
+| `NCCN_USERNAME`              | NCCN account email for PDF login                                                 | Yes for download (optional in args) |
+| `NCCN_PASSWORD`              | NCCN account password                                                            | Yes for download (optional in args) |
+| `MCP_TRANSPORT`              | `stdio` (default) or `httpStream`                                                | No                                  |
+| `MCP_HOST`                   | Bind address for httpStream (default 127.0.0.1; the Docker image sets 0.0.0.0)   | No                                  |
+| `MCP_HTTP_TOKEN`             | Bearer token HTTP clients must send (default: a new one, printed at every start) | No                                  |
+| `HTTP_ALLOWED_ORIGINS`       | Comma-separated web origins whose pages may call the HTTP server (default: none) | No                                  |
+| `HTTP_ALLOWED_HOSTS`         | Comma-separated host names the HTTP server answers to                            | No                                  |
+| `HTTP_ALLOW_UNAUTHENTICATED` | `true` turns the HTTP token off. Not recommended                                 | No                                  |
+| `MCP_PORT`                   | Port for httpStream transport (default 8000)                                     | No                                  |
 
 ## Cache Behavior
 
