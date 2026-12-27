@@ -39,6 +39,8 @@ ENV GIT_HASH=${GIT_HASH} \
     SOMAMCP_BUILD_BRANCH=${BUILD_BRANCH}
 
 ENV MCP_TRANSPORT=httpStream
+# A container is only reachable from outside when the server listens on every interface
+ENV MCP_HOST=0.0.0.0
 ENV MCP_PORT=8000
 
 EXPOSE 8000

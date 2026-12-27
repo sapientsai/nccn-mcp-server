@@ -79,13 +79,17 @@ pnpm build
 
 ### Environment variables
 
-| Variable        | Purpose                                           | Required                                  |
-| --------------- | ------------------------------------------------- | ----------------------------------------- |
-| `NCCN_USERNAME` | NCCN account email for PDF login                  | Yes for downloads (or passed as tool arg) |
-| `NCCN_PASSWORD` | NCCN account password                             | Yes for downloads (or passed as tool arg) |
-| `MCP_TRANSPORT` | `stdio` (default) or `httpStream`                 | No                                        |
-| `MCP_HOST`      | Bind address for `httpStream` (default `0.0.0.0`) | No                                        |
-| `MCP_PORT`      | Port for `httpStream` transport (default `8000`)  | No                                        |
+| Variable                     | Purpose                                                                              | Required                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `NCCN_USERNAME`              | NCCN account email for PDF login                                                     | Yes for downloads (or passed as tool arg) |
+| `NCCN_PASSWORD`              | NCCN account password                                                                | Yes for downloads (or passed as tool arg) |
+| `MCP_TRANSPORT`              | `stdio` (default) or `httpStream`                                                    | No                                        |
+| `MCP_HOST`                   | Bind address for `httpStream` (default `127.0.0.1`; the Docker image sets `0.0.0.0`) | No                                        |
+| `MCP_HTTP_TOKEN`             | Bearer token HTTP clients must send (default: a new one, printed at every start)     | No                                        |
+| `HTTP_ALLOWED_ORIGINS`       | Comma-separated web origins whose pages may call the HTTP server (default: none)     | No                                        |
+| `HTTP_ALLOWED_HOSTS`         | Comma-separated host names the HTTP server answers to                                | No                                        |
+| `HTTP_ALLOW_UNAUTHENTICATED` | `true` turns the HTTP token off. Not recommended                                     | No                                        |
+| `MCP_PORT`                   | Port for `httpStream` transport (default `8000`)                                     | No                                        |
 
 ### Claude Code integration (`.mcp.json`)
 
@@ -117,8 +121,15 @@ pnpm start
 ### HTTP stream transport
 
 ```bash
-MCP_TRANSPORT=httpStream MCP_PORT=8000 pnpm start
+MCP_HTTP_TOKEN=your-secret-token MCP_TRANSPORT=httpStream MCP_PORT=8000 pnpm start
 ```
+
+HTTP mode requires a bearer token. stdio, the default, needs none.
+
+- **Set a token:** `MCP_HTTP_TOKEN=$(openssl rand -hex 32)`. Without one, the server creates a new token at every start and prints it to stderr.
+- **Send it:** `Authorization: Bearer <token>` on every request to `/mcp`. A request without it gets 401, and a wrong token gets 403. `/health` stays open for health checks.
+- **Browser clients:** list each web origin in `HTTP_ALLOWED_ORIGINS`, such as `http://localhost:6274`. No website may call the server by default.
+- **Turn the token off:** `HTTP_ALLOW_UNAUTHENTICATED=true`. Anyone who can reach the port can then use your NCCN login. Requests must still name localhost or a host in `HTTP_ALLOWED_HOSTS`.
 
 ## Architecture
 

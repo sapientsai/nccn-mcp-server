@@ -11,6 +11,8 @@ services:
       - NCCN_PASSWORD=${NCCN_PASSWORD:-}
       - MCP_TRANSPORT=httpStream
       - MCP_PORT=8000
+      # Token MCP clients must send. Empty: a new one at every start, printed in `docker logs`.
+      - MCP_HTTP_TOKEN=${MCP_HTTP_TOKEN:-}
     volumes:
       - nccn-downloads:/app/downloads
     restart: unless-stopped
